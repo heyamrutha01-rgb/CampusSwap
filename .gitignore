@@ -1,0 +1,23 @@
+
+# IDE
+.vscode/
+.idea/
+
+# Java build files
+**/target/
+**/build/
+*.class
+
+# Maven installation
+maven/
+
+# Environment and secrets
+.env
+*.log
+
+# Archives
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db

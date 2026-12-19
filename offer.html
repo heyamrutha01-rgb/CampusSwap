@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offer Resources | CampusSwap</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .form-group input, .form-group select, .form-group textarea {
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .date-fields {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 12px;
+        }
+        .date-fields.visible { display: grid; }
+        .form-options { display: flex; gap: 12px; flex-wrap: wrap; }
+        .choice {
+            cursor: pointer;
+            border: 1px solid #b9c6b0;
+            border-radius: 8px;
+            padding: 12px 18px;
+        }
+        .choice.selected {
+            background: #34452d;
+            color: white;
+        }
+        .upload {
+            cursor: pointer;
+            padding: 20px;
+            border: 2px dashed #b9c6b0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        #imagePreview {
+            display: none;
+            max-width: 180px;
+            max-height: 180px;
+            object-fit: contain;
+            margin-top: 12px;
+        }
+        #formMessage { margin-top: 15px; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+<header class="navbar">
+    <div class="logo">CampusSwap</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explore</a>
+        <a href="offer.html">Offer</a>
+        <a href="skills.html">Skills</a>
+    </nav>
+    <div class="profile-icon">👤</div>
+</header>
+
+<section class="page-header">
+    <div class="label">OFFER A RESOURCE</div>
+    <h1>Have something useful? <span>Share it.</span></h1>
+    <p>Add details about a resource you are willing to lend or share.</p>
+</section>
+
+<main class="container">
+    <form class="form" id="offerForm">
+        <div class="form-title">
+            <h2>Resource Details</h2>
+            <p>Enter the basic information about your resource.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="resourceName">Resource Name</label>
+            <input id="resourceName" required maxlength="150"
+                   placeholder="Enter resource name">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" required>
+                    <option value="">Select category</option>
+                    <option>Academic</option>
+                    <option>Personal</option>
+                    <option>Hostel</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="condition">Condition</label>
+                <select id="condition" required>
+                    <option value="">Select condition</option>
+                    <option>New</option>
+                    <option>Like New</option>
+                    <option>Good</option>
+                    <option>Very Good</option>
+                    <option>Used</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" required
+                      placeholder="Describe the resource..."></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="availability">Availability</label>
+                <select id="availability" required>
+                    <option value="Available">Currently Available</option>
+                    <option value="Specific dates">Available for specific dates</option>
+                </select>
+                <div class="date-fields" id="dateFields">
+                    <div>
+                        <label for="availableFrom">From</label>
+                        <input type="date" id="availableFrom">
+                    </div>
+                    <div>
+                        <label for="availableTo">To</label>
+                        <input type="date" id="availableTo">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="warranty">Warranty / Validity</label>
+                <input id="warranty" type="text" maxlength="100"
+                       placeholder="e.g. Valid till Dec 2027 (optional)">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="resourceImage">Resource Image</label>
+            <input type="file" id="resourceImage" accept="image/*"
+                   hidden>
+            <label class="upload" for="resourceImage">
+                <div class="upload-icon">📷</div>
+                Click to choose an image
+            </label>
+            <img id="imagePreview" alt="Selected resource preview">
+            <p id="imageName"></p>
+        </div>
+
+        <div class="form-group">
+            <label>Sharing Type</label>
+            <div class="form-options" id="sharingOptions">
+                <button type="button" class="choice" data-type="Borrow">Borrow</button>
+                <button type="button" class="choice" data-type="Share">Share</button>
+                <button type="button" class="choice" data-type="Exchange">Exchange</button>
+            </div>
+        </div>
+
+        <button type="submit" class="submit" id="publishButton">
+            Publish Resource →
+        </button>
+        <p id="formMessage" role="status" aria-live="polite"></p>
+    </form>
+</main>
+
+<footer>CampusSwap • Share. Borrow. Learn.</footer>
+
+<script>
+const API_URL = "http://localhost:8080/api/resources";
+
+const form = document.getElementById("offerForm");
+const availability = document.getElementById("availability");
+const dateFields = document.getElementById("dateFields");
+const fromDate = document.getElementById("availableFrom");
+const toDate = document.getElementById("availableTo");
+const imageInput = document.getElementById("resourceImage");
+const imagePreview = document.getElementById("imagePreview");
+const imageName = document.getElementById("imageName");
+const message = document.getElementById("formMessage");
+const publishButton = document.getElementById("publishButton");
+
+let selectedSharingType = "";
+let selectedImage = null;
+
+availability.addEventListener("change", () => {
+    const needsDates = availability.value === "Specific dates";
+    dateFields.classList.toggle("visible", needsDates);
+    fromDate.required = needsDates;
+    toDate.required = needsDates;
+    if (!needsDates) {
+        fromDate.value = "";
+        toDate.value = "";
+    }
+});
+
+fromDate.addEventListener("change", () => {
+    toDate.min = fromDate.value;
+    if (toDate.value && toDate.value < fromDate.value) {
+        toDate.value = "";
+    }
+});
+
+document.querySelectorAll("#sharingOptions .choice").forEach(button => {
+    button.addEventListener("click", () => {
+        selectedSharingType = button.dataset.type;
+        document.querySelectorAll("#sharingOptions .choice")
+            .forEach(item => item.classList.toggle(
+                "selected", item === button
+            ));
+        message.textContent = "Sharing type selected: " + selectedSharingType;
+    });
+});
+
+imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+    selectedImage = file || null;
+
+    if (!file) {
+        imagePreview.style.display = "none";
+        imagePreview.removeAttribute("src");
+        imageName.textContent = "";
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        message.textContent = "Please select an image file.";
+        imageInput.value = "";
+        selectedImage = null;
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        message.textContent = "Choose an image smaller than 5 MB.";
+        imageInput.value = "";
+        selectedImage = null;
+        return;
+    }
+
+    imagePreview.src = URL.createObjectURL(file);
+    imagePreview.style.display = "block";
+    imageName.textContent = file.name;
+    message.textContent = "Image selected. Image saving to the database is not connected yet.";
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    message.textContent = "";
+
+    if (!selectedSharingType) {
+        message.textContent = "Please select Borrow, Share, or Exchange.";
+        return;
+    }
+
+    if (availability.value === "Specific dates") {
+        if (!fromDate.value || !toDate.value || toDate.value < fromDate.value) {
+            message.textContent = "Please select a valid date range.";
+            return;
+        }
+    }
+
+    const availabilityValue = availability.value === "Specific dates"
+        ? `From ${fromDate.value} to ${toDate.value}`
+        : "Available";
+
+    
+const payload = {
+    resource_name: document.getElementById("resourceName").value.trim(),
+    category: document.getElementById("category").value,
+    condition_status: document.getElementById("condition").value,
+    description: document.getElementById("description").value.trim(),
+    availability: availabilityValue,
+    warranty: document.getElementById("warranty").value.trim() || "Not Applicable",
+    userId: window.CAMPUS_SWAP_USER_ID ||
+        Number(new URLSearchParams(window.location.search).get("userId")) ||
+        2
+};
+
+
+
+    publishButton.disabled = true;
+    publishButton.textContent = "Publishing...";
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(result.message || result.error ||
+                "Server returned error " + response.status);
+        }
+
+        message.textContent =
+            "Resource published successfully! Open Explore to see it.";
+        form.reset();
+        selectedSharingType = "";
+        selectedImage = null;
+        document.querySelectorAll("#sharingOptions .choice")
+            .forEach(item => item.classList.remove("selected"));
+        dateFields.classList.remove("visible");
+        fromDate.required = false;
+        toDate.required = false;
+        imagePreview.style.display = "none";
+        imagePreview.removeAttribute("src");
+        imageName.textContent = "";
+    } catch (error) {
+        message.textContent = "Publishing failed: " + error.message +
+            ". Check that the backend is running.";
+    } finally {
+        publishButton.disabled = false;
+        publishButton.textContent = "Publish Resource →";
+    }
+});
+</script>
+
+<script>
+    const currentUserId = new URLSearchParams(window.location.search).get("userId");
+
+    if (currentUserId === "1" || currentUserId === "2") {
+        document.querySelectorAll(".navbar nav a").forEach(link => {
+            const target = new URL(link.href, window.location.href);
+            target.searchParams.set("userId", currentUserId);
+            link.href = target.href;
+        });
+    }
+</script>
+<script src="./user-session.js"></script>
+</body>
+</html>

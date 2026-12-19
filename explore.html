@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Explore Resources | CampusSwap</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <div class="logo">
+            CampusSwap
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="offer.html">Offer</a>
+            <a href="skills.html">Skills</a>
+            <a href="requests.html">My Requests</a>
+            <a href="incoming.html">Incoming Requests</a>
+        </nav>
+
+        <div class="profile-icon">
+            👤
+        </div>
+
+    </header>
+
+    <section class="page-header">
+
+        <div class="label">
+            EXPLORE RESOURCES
+        </div>
+
+        <h1>
+            Find what you <span>need.</span>
+        </h1>
+
+        <p>
+            Browse academic, personal and hostel resources
+            shared by students.
+        </p>
+
+    </section>
+
+    <main class="container">
+
+        <div class="categories">
+
+            <div class="category">
+
+                <div class="category-icon">📚</div>
+
+                <h2>Academic</h2>
+
+                <p>
+                    Resources that can help students with
+                    their studies and academic work.
+                </p>
+
+                <div class="resource-list">
+                    <span class="resource">Notes</span>
+                    <span class="resource">PYQs</span>
+                    <span class="resource">Lab Manuals</span>
+                    <span class="resource">Reference Books</span>
+                    <span class="resource">Projects</span>
+                    <span class="resource">Study Material</span>
+                </div>
+
+            </div>
+
+            <div class="category">
+
+                <div class="category-icon">🎒</div>
+
+                <h2>Personal</h2>
+
+                <p>
+                    Everyday items students may need to borrow
+                    or share.
+                </p>
+
+                <div class="resource-list">
+                    <span class="resource">Bags</span>
+                    <span class="resource">Umbrellas</span>
+                    <span class="resource">Headphones</span>
+                    <span class="resource">Power Banks</span>
+                    <span class="resource">Calculators</span>
+                    <span class="resource">Sports Equipment</span>
+                </div>
+
+            </div>
+
+            <div class="category">
+
+                <div class="category-icon">🏠</div>
+
+                <h2>Hostel</h2>
+
+                <p>
+                    Useful hostel resources that can be shared
+                    between students.
+                </p>
+
+                <div class="resource-list">
+                    <span class="resource">Utensils</span>
+                    <span class="resource">Extension Boards</span>
+                    <span class="resource">Study Lamps</span>
+                    <span class="resource">Kettles</span>
+                    <span class="resource">Storage Items</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="search-area">
+
+            <input
+                type="text"
+                id="resourceSearch"
+                placeholder="Search for a resource..."
+                aria-label="Search resources"
+            >
+
+            <button
+                type="button"
+                class="search-button"
+                id="searchButton"
+            >
+                Search
+            </button>
+
+        </div>
+
+        <div class="heading">
+
+            <h2>Available Resources</h2>
+
+            <p>
+                Resources currently listed by students.
+            </p>
+
+        </div>
+
+        <!-- Resource cards are loaded from the Java API -->
+        <div class="resource-grid" id="resourceGrid" aria-live="polite">
+
+            <p>Loading resources...</p>
+
+        </div>
+
+    </main>
+
+    <footer>
+        CampusSwap • Share. Borrow. Learn.
+    </footer>
+
+    <!-- Connects this page to the Java REST API -->
+    
+<script src="./user-session.js"></script>
+<script src="script.js"></script>
+</body>
+
+</html>

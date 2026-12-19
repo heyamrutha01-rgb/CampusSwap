@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Requests | CampusSwap</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="navbar">
+    <div class="logo">CampusSwap</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="explore.html">Explore</a>
+        <a href="offer.html">Offer</a>
+        <a href="skills.html">Skills</a>
+        <a href="requests.html">My Requests</a>
+        <a href="incoming.html">Incoming Requests</a>
+    </nav>
+    <div class="profile-icon">👤</div>
+</header>
+
+<section class="page-header">
+    <div class="label">MY REQUESTS</div>
+    <h1>Requests <span>I've sent.</span></h1>
+    <p>Track the resources you have requested from other students.</p>
+</section>
+
+<main class="container">
+    <div class="heading">
+        <h2>Your Requests</h2>
+        <p>Check the current status of your requests.</p>
+        <p>Demo user: Riya Patel (ID 2)</p>
+        <button type="button" id="refreshRequests">Refresh Requests</button>
+        <p id="pageMessage" role="status"></p>
+    </div>
+    <div id="requestsList"></div>
+</main>
+
+<footer>CampusSwap • Share. Borrow. Learn.</footer>
+
+<script>
+const API = "http://localhost:8080/api";
+const REQUESTER_ID = Number(
+    new URLSearchParams(window.location.search).get("userId") ||
+    sessionStorage.getItem("campusSwapUserId") ||
+    2
+);
+
+const list = document.getElementById("requestsList");
+const message = document.getElementById("pageMessage");
+const refreshButton = document.getElementById("refreshRequests");
+
+function addText(tag, className, text) {
+    const el = document.createElement(tag);
+    el.className = className || "";
+    el.textContent = text ?? "";
+    return el;
+}
+
+function renderRequests(requests) {
+    list.replaceChildren();
+
+    if (requests.length === 0) {
+        list.appendChild(addText("p", "", "You have not sent any resource requests yet."));
+        return;
+    }
+
+    requests.forEach(request => {
+        const card = addText("div", "request-card", "");
+        const info = addText("div", "request-info", "");
+        const icon = addText("div", "request-icon", "📦");
+        const details = document.createElement("div");
+
+        details.appendChild(addText("h3", "", request.resource_name));
+        details.appendChild(addText("p", "", "Owner: " + request.owner_name));
+        details.appendChild(addText("small", "",
+            "Request #" + request.request_id + " • Sent to " + request.owner_name));
+
+        info.append(icon, details);
+        card.appendChild(info);
+
+        const allowedStatuses = ["Pending", "Accepted", "Declined"];
+        const status = allowedStatuses.includes(request.status)
+            ? request.status : "Unknown";
+
+        card.appendChild(addText(
+            "div",
+            "request-status " + status.toLowerCase(),
+            status
+        ));
+
+        list.appendChild(card);
+    });
+}
+
+async function loadRequests() {
+    refreshButton.disabled = true;
+    message.textContent = "Loading your requests...";
+
+    try {
+        const response = await fetch(
+            `${API}/requests/outgoing?userId=${REQUESTER_ID}`
+        );
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const requests = await response.json();
+        renderRequests(requests);
+        message.textContent = "Your requests are up to date.";
+    } catch (error) {
+        list.replaceChildren();
+        message.textContent =
+            "Could not load requests. Check that the backend is running. " +
+            error.message;
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+refreshButton.addEventListener("click", loadRequests);
+loadRequests();
+</script>
+</body>
+</html>
